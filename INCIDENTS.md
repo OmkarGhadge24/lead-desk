@@ -30,3 +30,10 @@ Cause: The start time had no offset. Lambda runs in UTC, so leads from 00:00 to 
 Fix: Added +05:30 to the start time and corrected the README.
 Test: digest.test.js sets TZ=UTC and checks leads on both sides of midnight.
 Follow-up: Summaries already sent are still missing leads; tell the sales head.
+
+## 5. Leads today drops to zero
+How I found it: The README says Lambda runs several copies, so I looked for state kept in memory (with Claude's help). Restarted the server to reproduce.
+What I saw: The counter went up after I sent an enquiry. After restarting the server it showed 0, although the lead was still in the list.
+Cause: The count was a variable inside each copy. Its day change also followed the server's UTC clock.
+Fix: Count today's (IST) leads from the database. This reads every row, which is fine at this size.
+Test: stats.test.js uses two app instances on one database and checks the midnight boundary.
