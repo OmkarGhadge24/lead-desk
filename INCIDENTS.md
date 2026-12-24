@@ -14,3 +14,11 @@ What I saw: Ravi is a sales manager, but his list also showed accounts team lead
 Cause: Managers got the admin rule. Lead detail and add-note had no permission check.
 Fix: Managers are limited to their team. All three routes use the same rule. Returns 404 so it does not reveal that the lead exists.
 Test: team-access.test.js covers list, detail and add-note.
+
+## 3. Duplicate leads and emails
+How I found it: Double-clicked Send on a slow connection, then traced the POST route (with Claude's help).
+What I saw: After double-clicking Send on a slow connection, the same enquiry appeared twice in the list.
+Cause: No uniqueness check on submission_id, button stayed active, email sent before saving.
+Fix: Unique index, insert first, email only for a new row, button disabled while sending.
+Test: duplicate-leads.test.js sends two requests at once and upgrades a database that has duplicates.
+Trade-offs: If the email fails after saving, a retry will not resend it; a retry queue would fix that. Old duplicate leads are kept for the team to review.
