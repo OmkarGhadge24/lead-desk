@@ -22,3 +22,11 @@ Cause: No uniqueness check on submission_id, button stayed active, email sent be
 Fix: Unique index, insert first, email only for a new row, button disabled while sending.
 Test: duplicate-leads.test.js sends two requests at once and upgrades a database that has duplicates.
 Trade-offs: If the email fails after saving, a retry will not resend it; a retry queue would fix that. Old duplicate leads are kept for the team to review.
+
+## 4. Late-night leads missing from summary
+How I found it: Compared how the start and end times were built, then ran digestWindow with TZ=UTC (with Claude's help).
+What I saw: The summary window started at 00:00 UTC, which is 5:30 AM in India. Leads received between midnight and 5:30 AM fell outside it.
+Cause: The start time had no offset. Lambda runs in UTC, so leads from 00:00 to 05:30 IST were skipped. The README note about IST was wrong.
+Fix: Added +05:30 to the start time and corrected the README.
+Test: digest.test.js sets TZ=UTC and checks leads on both sides of midnight.
+Follow-up: Summaries already sent are still missing leads; tell the sales head.
