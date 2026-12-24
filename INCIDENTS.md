@@ -37,3 +37,11 @@ What I saw: The counter went up after I sent an enquiry. After restarting the se
 Cause: The count was a variable inside each copy. Its day change also followed the server's UTC clock.
 Fix: Count today's (IST) leads from the database. This reads every row, which is fine at this size.
 Test: stats.test.js uses two app instances on one database and checks the midnight boundary.
+
+## 6. Slow lead list
+How I found it: Read the list route and saw queries inside a loop. Counted them (with Claude's help).
+What I saw: The list loaded quickly on my laptop, but the test showed 42 database queries for just 20 leads. The number grew with every lead added.
+Cause: Two extra queries per lead, each a 10 ms round trip in production.
+Fix: One query with two subqueries, plus an index on notes(lead_id). Response shape is unchanged.
+Test: lead-list.test.js limits the number of queries and checks owner and note count.
+Follow-up: Add pagination as the list grows.
