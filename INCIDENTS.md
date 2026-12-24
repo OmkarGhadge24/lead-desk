@@ -45,3 +45,9 @@ Cause: Two extra queries per lead, each a 10 ms round trip in production.
 Fix: One query with two subqueries, plus an index on notes(lead_id). Response shape is unchanged.
 Test: lead-list.test.js limits the number of queries and checks owner and note count.
 Follow-up: Add pagination as the list grows.
+
+## Other issues noticed (not fixed)
+- POST /api/internal/digest has no authentication and returns names and emails. The scheduler should send a secret.
+- The API trusts the x-user-id header, so anyone can act as any user. It needs real login.
+- The enquiry form returns a 500 error if a field is not text.
+- npm test did not run on Node 22 (fixed in fix/test-script).
